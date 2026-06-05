@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="diary">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🫂즐겁게 앵챗합시다</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#fff7e8;--paper:#fffdf7;--text:#3b3027;--line:#ead8bb;--main:#e9785f;--sub:#4f7f6a;--tag:#fff2bf;--shadow:rgba(149,106,58,.14);--grid:rgba(210,176,122,.10);--radius:20px;--cardRotate:-.6deg}
+html[data-theme="sea"]{--bg:#eaf8fb;--paper:#fff;--text:#24434a;--line:#b8dce4;--main:#3ba6b7;--sub:#75c7d8;--tag:#ddf8ff;--shadow:rgba(54,123,140,.16);--grid:rgba(74,162,182,.12);--radius:24px;--cardRotate:0deg}
+html[data-theme="sakura"]{--bg:#fff1f5;--paper:#fffafa;--text:#4a2d35;--line:#efc7d2;--main:#e989a5;--sub:#b885c5;--tag:#ffe1ea;--shadow:rgba(190,102,130,.15);--grid:rgba(232,151,174,.12);--radius:24px;--cardRotate:-.4deg}
+html[data-theme="night"]{--bg:#111827;--paper:#1f2937;--text:#f7f1df;--line:#3b4658;--main:#f2c76e;--sub:#7c9cff;--tag:#2d3a52;--shadow:rgba(0,0,0,.35);--grid:rgba(255,255,255,.06);--radius:18px;--cardRotate:0deg}
+html[data-theme="mono"]{--bg:#f1f1f1;--paper:#fff;--text:#222;--line:#cfcfcf;--main:#222;--sub:#777;--tag:#eee;--shadow:rgba(0,0,0,.12);--grid:rgba(0,0,0,.06);--radius:12px;--cardRotate:0deg}
+html[data-theme="city"]{--bg:#f7f8f8;--paper:#fff;--text:#111;--line:#1b1b1b;--main:#10b9b4;--sub:#111;--tag:#e9ffff;--shadow:rgba(0,0,0,.16);--grid:rgba(16,185,180,.12);--radius:10px;--cardRotate:0deg}
+html[data-theme="royal"]{--bg:#dce4eb;--paper:#f5ead5;--text:#16191d;--line:#2b3644;--main:#c9a86a;--sub:#2d5e8f;--tag:#e8d6ae;--shadow:rgba(15,24,32,.22);--grid:rgba(45,94,143,.12);--radius:12px;--cardRotate:0deg}
+html[data-theme="sunset"]{--bg:#ffe3dc;--paper:#fff9f4;--text:#3d2524;--line:#f0b1a2;--main:#df4f45;--sub:#77b7d9;--tag:#ffe7e0;--shadow:rgba(223,79,69,.16);--grid:rgba(119,183,217,.14);--radius:22px;--cardRotate:-.3deg}
+html[data-theme="forest"]{--bg:#eef0e4;--paper:#fbfbf4;--text:#303528;--line:#b9c0a4;--main:#6f7d45;--sub:#8b9188;--tag:#e5ead5;--shadow:rgba(78,92,58,.16);--grid:rgba(111,125,69,.10);--radius:14px;--cardRotate:0deg}
+body{margin:0;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),var(--bg);background-size:28px 28px;color:var(--text);font-family:'IBM Plex Sans KR','Noto Sans KR','Malgun Gothic',sans-serif}
+button,input,textarea,select{font-family:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px}
+.login{max-width:420px;margin:90px auto;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:8px 10px 0 var(--shadow)}
+.login h1{margin:0 0 16px;font-size:28px;font-family:'Gowun Dodum','IBM Plex Sans KR',sans-serif}
+.header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+h1{margin:0;font-size:30px;font-family:'Gowun Dodum','IBM Plex Sans KR',sans-serif}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:11px 16px;background:var(--main);color:white;font-weight:700;cursor:pointer}
+.btn.subbtn{background:var(--paper);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:#d95b6a;color:white}
+select,input,textarea{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--paper);color:var(--text);outline:none;font-size:14px}
+select{width:auto}
+.formPanel{display:none;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:20px;box-shadow:6px 8px 0 var(--shadow);position:relative}
+.formPanel.show{display:block}
+.formPanel:before{content:"";position:absolute;top:-12px;left:26px;width:86px;height:24px;background:var(--main);opacity:.45;transform:rotate(-3deg);border-radius:3px}
+.formGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.full{grid-column:1/-1}
+label{display:block;margin:8px 0 6px;font-size:13px;font-weight:700}
+input,textarea{width:100%}
+textarea{min-height:78px;resize:vertical}
+.board{background:color-mix(in srgb,var(--paper) 70%,transparent);border:1px dashed var(--line);border-radius:var(--radius);padding:18px;min-height:520px}
+.catbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.cat{border:0;background:var(--tag);color:var(--text);border-radius:6px;padding:9px 15px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--shadow);transform:rotate(-1deg)}
+.cat:nth-child(even){background:color-mix(in srgb,var(--sub) 35%,var(--paper));transform:rotate(1deg)}
+.cat.active{background:var(--main);color:white}
+.cards{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);padding:12px;box-shadow:7px 8px 0 var(--shadow);transform:rotate(var(--cardRotate));position:relative;cursor:pointer;border-radius:calc(var(--radius) - 6px)}
+.card:nth-child(even){transform:rotate(calc(var(--cardRotate) * -1))}
+.card:hover{filter:brightness(.98);translate:0 -2px}
+.cardCat{position:absolute;top:20px;left:20px;z-index:2;background:var(--tag);color:var(--text);border:1px solid var(--line);font-size:12px;font-weight:700;padding:6px 10px;border-radius:5px;box-shadow:2px 2px 0 var(--shadow)}
+.thumb{width:100%;aspect-ratio:1/1;background:color-mix(in srgb,var(--line) 45%,var(--paper));overflow:hidden;border:1px solid var(--line);border-radius:calc(var(--radius) - 10px)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.info{padding:12px 4px 4px}
+.title{font-size:18px;font-weight:700;margin-bottom:6px}
+.dday{display:inline-block;font-size:22px;font-weight:700;color:white;background:var(--sub);padding:4px 10px;border-radius:6px;margin-bottom:10px}
+.tags,.modalTags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:var(--tag);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px;font-weight:700}
+.empty{grid-column:1/-1;padding:70px 20px;text-align:center;color:var(--text);border:1px dashed var(--line);border-radius:var(--radius);background:var(--paper)}
+.modal{position:fixed;inset:0;background:rgba(20,15,12,.62);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal.show{display:flex}
+.modalbox{width:min(620px,100%);max-height:92vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:10px 12px 0 rgba(0,0,0,.18)}
+.modalimg{max-height:70vh;background:color-mix(in srgb,var(--line) 45%,var(--paper));display:flex;align-items:center;justify-content:center}
+.modalimg img{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block}
+.modalbody{padding:20px}
+.modalbody h2{margin:0 0 8px;font-family:'Gowun Dodum','IBM Plex Sans KR',sans-serif}
+.modalDday{display:inline-block;margin-bottom:12px;background:var(--sub);color:white;border-radius:6px;padding:5px 10px;font-weight:700}
+.copyRow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;font-weight:700}
+.copyBtn{border:1px solid var(--line);background:var(--paper);color:var(--text);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.textbox{white-space:pre-wrap;line-height:1.65;background:color-mix(in srgb,var(--paper) 80%,var(--tag));border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:6px;min-height:48px}
+.modalTags{margin-top:14px}
+.modalActions{display:flex;gap:8px;margin-top:16px}
+.modalActions .btn{flex:1}
+@media(max-width:850px){.header{display:block}.tools{margin-top:12px}.formGrid{grid-template-columns:1fr}.cards{grid-template-columns:1fr!important}select{width:100%}.modalActions{display:grid}}
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+  <h1>🫂즐겁게 앵챗합시다</h1>
+  <label>비밀번호</label>
+  <input id="password" type="password" placeholder="비밀번호 입력">
+  <button class="btn" style="width:100%;margin-top:14px" onclick="enterAdmin()">입장</button>
+</div>
+
+<div id="app" class="wrap hidden">
+  <div class="header">
+    <h1>🫂즐겁게 앵챗합시다</h1>
+    <div class="tools">
+      <button id="addBtn" class="btn" onclick="openAddForm()">페어 추가</button>
+      <button id="shareBtn" class="btn subbtn" onclick="copyShareLink()">공유 링크 복사</button>
+      <button id="clearBtn" class="btn danger" onclick="clearAll()">전체 삭제</button>
+      <select id="theme" onchange="changeTheme()">
+        <option value="diary">📒 다이어리</option>
+        <option value="sea">🌊 바다</option>
+        <option value="sakura">🌸 벚꽃</option>
+        <option value="night">🌙 밤하늘</option>
+        <option value="mono">🖤 모노톤</option>
+        <option value="city">⬛ 시티</option>
+        <option value="royal">🏆 로얄</option>
+        <option value="sunset">🌇 노을</option>
+        <option value="forest">🌿 숲속</option>
+      </select>
+      <select id="cols" onchange="changeCols()">
+        <option value="1">한 줄 1개</option>
+        <option value="2">한 줄 2개</option>
+        <option value="3" selected>한 줄 3개</option>
+        <option value="4">한 줄 4개</option>
+        <option value="5">한 줄 5개</option>
+      </select>
+    </div>
+  </div>
+
+  <section id="formPanel" class="formPanel">
+    <div class="formGrid">
+      <div><label>카테고리 / 장르</label><input id="category" placeholder="직접 입력"></div>
+      <div><label>제목 / 커플명</label><input id="title" placeholder="직접 입력"></div>
+      <div><label>디데이 시작일</label><input id="date" type="date"></div>
+      <div><label>메인 이미지</label><input id="image" type="file" accept="image/*"></div>
+      <div class="full"><label>AI캐릭터 프롬</label><textarea id="text1"></textarea></div>
+      <div class="full"><label>유저캐 프롬</label><textarea id="text2"></textarea></div>
+      <div class="full"><label>해시태그</label><input id="tags" placeholder="쉼표로 구분"></div>
+      <div class="full" style="display:flex;gap:8px">
+        <button id="submitBtn" class="btn" style="flex:1" onclick="saveCard()">등록</button>
+        <button class="btn subbtn" style="flex:1" onclick="closeForm()">취소</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="board">
+    <div id="catbar" class="catbar"></div>
+    <div id="cards" class="cards"></div>
+  </main>
+</div>
+
+<div id="modal" class="modal" onclick="modalBg(event)">
+  <div class="modalbox">
+    <div class="modalimg"><img id="modalImg"></div>
+    <div class="modalbody">
+      <h2 id="modalTitle"></h2>
+      <div id="modalDday" class="modalDday"></div>
+      <div class="copyRow"><span>AI캐릭터 프롬</span><button class="copyBtn" onclick="copyText('modalText1')">복사</button></div>
+      <div id="modalText1" class="textbox"></div>
+      <div class="copyRow"><span>유저캐 프롬</span><button class="copyBtn" onclick="copyText('modalText2')">복사</button></div>
+      <div id="modalText2" class="textbox"></div>
+      <div id="modalTags" class="modalTags"></div>
+      <div class="modalActions">
+        <button id="editBtn" class="btn" onclick="editCurrent()">수정</button>
+        <button id="deleteBtn" class="btn danger" onclick="deleteCurrent()">삭제</button>
+        <button class="btn subbtn" onclick="closeModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL="https://pjycdvpekweodiajeama.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_dQVeBeBCem89etUlOPhjJw_npZUn12r";
+const TABLE_NAME="angchat_pages";
+
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+let cards=[];
+let active='전체';
+let currentId=null;
+let editingId=null;
+let cols=3;
+let theme='diary';
+let pageId='';
+let shareCode='';
+let isViewMode=false;
+
+window.addEventListener('load',async()=>{
+  const params=new URLSearchParams(location.search);
+  const share=params.get('share');
+  if(share){
+    isViewMode=true;
+    shareCode=share;
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    await loadByShareCode(shareCode);
+    applyViewMode();
+    render();
+  }
+});
+
+async function sha256(text){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function makeShareCode(){
+  return crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(36).slice(2);
+}
+
+async function enterAdmin(){
+  const pw=document.getElementById('password').value.trim();
+  if(!pw){alert('비밀번호를 입력해주세요.');return}
+  pageId=await sha256(pw);
+  document.getElementById('password').value='';
+  await loadPage();
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  applyAdminMode();
+  render();
+}
+
+async function loadPage(){
+  const {data,error}=await db.from(TABLE_NAME).select('*').eq('page_id',pageId).maybeSingle();
+  if(error){alert('불러오기 실패: Supabase 설정을 확인해주세요.');console.error(error);return}
+  if(data){
+    cards=data.cards||[];
+    theme=data.theme||'diary';
+    cols=data.cols||3;
+    shareCode=data.share_code||makeShareCode();
+  }else{
+    cards=[];
+    theme='diary';
+    cols=3;
+    shareCode=makeShareCode();
+    await savePage();
+  }
+  applySettings();
+}
+
+async function loadByShareCode(code){
+  const {data,error}=await db.from(TABLE_NAME).select('*').eq('share_code',code).maybeSingle();
+  if(error||!data){alert('공유 페이지를 찾을 수 없습니다.');console.error(error);return}
+  cards=data.cards||[];
+  theme=data.theme||'diary';
+  cols=data.cols||3;
+  pageId=data.page_id;
+  applySettings();
+}
+
+async function savePage(){
+  if(isViewMode)return;
+  const payload={page_id:pageId,share_code:shareCode,cards,theme,cols,updated_at:new Date().toISOString()};
+  const {error}=await db.from(TABLE_NAME).upsert(payload,{onConflict:'page_id'});
+  if(error){alert('저장 실패: Supabase 설정을 확인해주세요.');console.error(error)}
+}
+
+function applySettings(){
+  document.documentElement.setAttribute('data-theme',theme);
+  document.getElementById('theme').value=theme;
+  document.getElementById('cols').value=cols;
+}
+
+function applyViewMode(){
+  document.getElementById('addBtn').classList.add('hidden');
+  document.getElementById('shareBtn').classList.add('hidden');
+  document.getElementById('clearBtn').classList.add('hidden');
+  document.getElementById('editBtn').classList.add('hidden');
+  document.getElementById('deleteBtn').classList.add('hidden');
+  document.getElementById('theme').disabled=true;
+  document.getElementById('cols').disabled=true;
+}
+
+function applyAdminMode(){
+  document.getElementById('addBtn').classList.remove('hidden');
+  document.getElementById('shareBtn').classList.remove('hidden');
+  document.getElementById('clearBtn').classList.remove('hidden');
+  document.getElementById('editBtn').classList.remove('hidden');
+  document.getElementById('deleteBtn').classList.remove('hidden');
+  document.getElementById('theme').disabled=false;
+  document.getElementById('cols').disabled=false;
+}
+
+async function copyShareLink(){
+  if(!shareCode){shareCode=makeShareCode();await savePage()}
+  const url=location.origin+location.pathname+'?share='+encodeURIComponent(shareCode);
+  await navigator.clipboard.writeText(url);
+  alert('공유 링크가 복사되었습니다.');
+}
+
+async function changeTheme(){
+  theme=document.getElementById('theme').value;
+  document.documentElement.setAttribute('data-theme',theme);
+  await savePage();
+}
+
+function showForm(){
+  document.getElementById('formPanel').classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function closeForm(){
+  editingId=null;
+  clearForm();
+  document.getElementById('submitBtn').textContent='등록';
+  document.getElementById('formPanel').classList.remove('show');
+}
+
+function openAddForm(){
+  editingId=null;
+  clearForm();
+  document.getElementById('submitBtn').textContent='등록';
+  showForm();
+}
+
+function readImage(file){
+  return new Promise(resolve=>{
+    if(!file){resolve('');return}
+    const r=new FileReader();
+    r.onload=e=>resolve(e.target.result);
+    r.readAsDataURL(file);
+  });
+}
+
+function calcDday(date){
+  if(!date)return '';
+  const start=new Date(date+'T00:00:00');
+  const now=new Date();
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const diff=Math.floor((today-start)/(1000*60*60*24))+1;
+  return diff>=0?'D+'+diff:'D'+diff;
+}
+
+async function saveCard(){
+  const imgFile=document.getElementById('image').files[0];
+  const img=await readImage(imgFile);
+  const item={
+    id:editingId || Date.now(),
+    category:document.getElementById('category').value.trim()||'기본',
+    title:document.getElementById('title').value.trim()||'제목 없음',
+    date:document.getElementById('date').value,
+    image:img,
+    text1:document.getElementById('text1').value.trim(),
+    text2:document.getElementById('text2').value.trim(),
+    tags:document.getElementById('tags').value.split(',').map(v=>v.trim()).filter(Boolean)
+  };
+  if(editingId){
+    const old=cards.find(c=>c.id===editingId);
+    if(old&&!img)item.image=old.image;
+    cards=cards.map(c=>c.id===editingId?item:c);
+    currentId=editingId;
+  }else{
+    cards.push(item);
+    currentId=item.id;
+  }
+  editingId=null;
+  clearForm();
+  closeForm();
+  await savePage();
+  render();
+}
+
+function clearForm(){
+  ['category','title','date','text1','text2','tags'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('image').value='';
+}
+
+function categories(){
+  return ['전체',...new Set(cards.map(c=>c.category))];
+}
+
+function renderCats(){
+  const box=document.getElementById('catbar');
+  box.innerHTML='';
+  categories().forEach(cat=>{
+    const b=document.createElement('button');
+    b.className='cat'+(active===cat?' active':'');
+    b.textContent=cat;
+    b.onclick=()=>{active=cat;render()};
+    box.appendChild(b);
+  });
+}
+
+function render(){
+  renderCats();
+  const box=document.getElementById('cards');
+  box.style.setProperty('--cols',cols);
+  const list=active==='전체'?cards:cards.filter(c=>c.category===active);
+  if(!list.length){box.innerHTML='<div class="empty">아직 등록된 카드가 없습니다.</div>';return}
+  box.innerHTML=list.map(c=>`
+    <article class="card" onclick="openModal(${c.id})">
+      <div class="cardCat">🏷 ${escapeHtml(c.category)}</div>
+      <div class="thumb">${c.image?`<img src="${c.image}">`:''}</div>
+      <div class="info">
+        <div class="title">${escapeHtml(c.title)}</div>
+        <div class="dday">${calcDday(c.date)}</div>
+        <div class="tags">${c.tags.map(t=>`<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function openModal(id){
+  const c=cards.find(v=>v.id===id);
+  if(!c)return;
+  currentId=id;
+  document.getElementById('modalImg').src=c.image||'';
+  document.getElementById('modalTitle').textContent=c.title;
+  document.getElementById('modalDday').textContent=calcDday(c.date);
+  document.getElementById('modalText1').textContent=c.text1||'';
+  document.getElementById('modalText2').textContent=c.text2||'';
+  document.getElementById('modalTags').innerHTML=c.tags.map(t=>`<span class="tag">#${escapeHtml(t)}</span>`).join('');
+  document.getElementById('modal').classList.add('show');
+}
+
+function editCurrent(){
+  if(isViewMode)return;
+  const c=cards.find(v=>v.id===currentId);
+  if(!c)return;
+  editingId=c.id;
+  document.getElementById('category').value=c.category;
+  document.getElementById('title').value=c.title;
+  document.getElementById('date').value=c.date;
+  document.getElementById('text1').value=c.text1;
+  document.getElementById('text2').value=c.text2;
+  document.getElementById('tags').value=c.tags.join(', ');
+  document.getElementById('image').value='';
+  document.getElementById('submitBtn').textContent='수정 저장';
+  closeModal();
+  showForm();
+}
+
+async function deleteCurrent(){
+  if(isViewMode)return;
+  const target=cards.find(c=>c.id===currentId);
+  if(!target)return;
+  if(!confirm(`「${target.title}」 페어를 삭제할까요?`))return;
+  cards=cards.filter(c=>c.id!==currentId);
+  currentId=null;
+  editingId=null;
+  closeModal();
+  await savePage();
+  render();
+}
+
+async function clearAll(){
+  if(isViewMode)return;
+  if(!confirm('전체 카드를 삭제할까요?'))return;
+  cards=[];
+  currentId=null;
+  editingId=null;
+  await savePage();
+  render();
+}
+
+async function changeCols(){
+  cols=Number(document.getElementById('cols').value);
+  await savePage();
+  render();
+}
+
+function copyText(id){
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  alert('복사되었습니다.');
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function modalBg(e){if(e.target.id==='modal')closeModal()}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+</script>
+</body>
+</html>
