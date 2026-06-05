@@ -51,6 +51,7 @@ textarea{min-height:78px;resize:vertical}
 .card{background:var(--paper);border:1px solid var(--line);padding:12px;box-shadow:7px 8px 0 var(--shadow);transform:rotate(var(--cardRotate));position:relative;cursor:pointer;border-radius:calc(var(--radius) - 6px)}
 .card:nth-child(even){transform:rotate(calc(var(--cardRotate) * -1))}
 .card:hover{filter:brightness(.98);translate:0 -2px}
+.orderControls{display:none;position:absolute;right:18px;top:18px;z-index:5;gap:6px}.orderMode .orderControls{display:flex}.orderMove{border:1px solid var(--line);background:var(--paper);color:var(--text);border-radius:999px;padding:7px 10px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 var(--shadow)}.orderMode .card{cursor:default}.orderMode .card:hover{filter:none;translate:0 0}.orderNotice{display:none;margin-bottom:12px;padding:12px 14px;background:var(--tag);border:1px solid var(--line);border-radius:10px;font-weight:700}.orderMode .orderNotice{display:block}
 .cardCat{position:absolute;top:20px;left:20px;z-index:2;background:var(--tag);color:var(--text);border:1px solid var(--line);font-size:12px;font-weight:700;padding:6px 10px;border-radius:5px;box-shadow:2px 2px 0 var(--shadow)}
 .thumb{width:100%;aspect-ratio:1/1;background:color-mix(in srgb,var(--line) 45%,var(--paper));overflow:hidden;border:1px solid var(--line);border-radius:calc(var(--radius) - 10px)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -73,7 +74,7 @@ textarea{min-height:78px;resize:vertical}
 .textbox{white-space:pre-wrap;line-height:1.65;background:color-mix(in srgb,var(--paper) 80%,var(--tag));border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:6px;min-height:48px}
 .modalTags{margin-top:14px}
 .modalActions{display:flex;gap:8px;margin-top:16px}
-.modalActions .btn{flex:1}
+.modalActions .btn{flex:1}.orderActions{display:flex;gap:8px;margin-top:12px}.orderActions .btn{flex:1}
 @media(max-width:850px){.header{display:block}.tools{margin-top:12px}.formGrid{grid-template-columns:1fr}.cards{grid-template-columns:1fr!important}select{width:100%}.modalActions{display:grid}}
 </style>
 </head>
@@ -92,6 +93,7 @@ textarea{min-height:78px;resize:vertical}
     <div class="tools">
       <button id="addBtn" class="btn" onclick="openAddForm()">페어 추가</button>
       <button id="shareBtn" class="btn subbtn" onclick="copyShareLink()">공유 링크 복사</button>
+      <button id="orderBtn" class="btn subbtn" onclick="toggleOrderMode()">순서 편집</button>
       <button id="clearBtn" class="btn danger" onclick="clearAll()">전체 삭제</button>
       <select id="theme" onchange="changeTheme()">
         <option value="diary">📒 다이어리</option>
@@ -131,7 +133,8 @@ textarea{min-height:78px;resize:vertical}
     </div>
   </section>
 
-  <main class="board">
+  <main id="board" class="board">
+    <div id="orderNotice" class="orderNotice">순서 편집 중입니다. 카드 위의 ↑ ↓ 버튼으로 위치를 바꿀 수 있습니다.</div>
     <div id="catbar" class="catbar"></div>
     <div id="cards" class="cards"></div>
   </main>
@@ -173,6 +176,7 @@ let theme='diary';
 let pageId='';
 let shareCode='';
 let isViewMode=false;
+let orderMode=false;
 
 window.addEventListener('load',async()=>{
   const params=new URLSearchParams(location.search);
@@ -253,9 +257,11 @@ function applySettings(){
 function applyViewMode(){
   document.getElementById('addBtn').classList.add('hidden');
   document.getElementById('shareBtn').classList.add('hidden');
+  document.getElementById('orderBtn').classList.add('hidden');
   document.getElementById('clearBtn').classList.add('hidden');
   document.getElementById('editBtn').classList.add('hidden');
   document.getElementById('deleteBtn').classList.add('hidden');
+  document.getElementById('orderActions').classList.add('hidden');
   document.getElementById('theme').disabled=true;
   document.getElementById('cols').disabled=true;
 }
@@ -263,9 +269,11 @@ function applyViewMode(){
 function applyAdminMode(){
   document.getElementById('addBtn').classList.remove('hidden');
   document.getElementById('shareBtn').classList.remove('hidden');
+  document.getElementById('orderBtn').classList.remove('hidden');
   document.getElementById('clearBtn').classList.remove('hidden');
   document.getElementById('editBtn').classList.remove('hidden');
   document.getElementById('deleteBtn').classList.remove('hidden');
+  document.getElementById('orderActions').classList.remove('hidden');
   document.getElementById('theme').disabled=false;
   document.getElementById('cols').disabled=false;
 }
@@ -377,7 +385,11 @@ function render(){
   const list=active==='전체'?cards:cards.filter(c=>c.category===active);
   if(!list.length){box.innerHTML='<div class="empty">아직 등록된 카드가 없습니다.</div>';return}
   box.innerHTML=list.map(c=>`
-    <article class="card" onclick="openModal(${c.id})">
+    <article class="card" onclick="handleCardClick(${c.id})">
+      <div class="orderControls" onclick="event.stopPropagation()">
+        <button class="orderMove" onclick="moveCard(${c.id},-1)">↑</button>
+        <button class="orderMove" onclick="moveCard(${c.id},1)">↓</button>
+      </div>
       <div class="cardCat">🏷 ${escapeHtml(c.category)}</div>
       <div class="thumb">${c.image?`<img src="${c.image}">`:''}</div>
       <div class="info">
@@ -387,6 +399,38 @@ function render(){
       </div>
     </article>
   `).join('');
+}
+
+
+function handleCardClick(id){
+  if(orderMode)return;
+  openModal(id);
+}
+
+function toggleOrderMode(){
+  if(isViewMode)return;
+  orderMode=!orderMode;
+  document.getElementById('board').classList.toggle('orderMode',orderMode);
+  document.getElementById('orderBtn').textContent=orderMode?'순서 편집 종료':'순서 편집';
+}
+
+async function moveCard(id,direction){
+  if(isViewMode)return;
+  const idx=cards.findIndex(c=>c.id===id);
+  if(idx<0)return;
+
+  const nextIdx=idx+direction;
+  if(nextIdx<0 || nextIdx>=cards.length){
+    alert(direction<0?'이미 가장 앞에 있습니다.':'이미 가장 뒤에 있습니다.');
+    return;
+  }
+
+  const temp=cards[idx];
+  cards[idx]=cards[nextIdx];
+  cards[nextIdx]=temp;
+
+  await savePage();
+  render();
 }
 
 function openModal(id){
@@ -419,6 +463,7 @@ function editCurrent(){
   showForm();
 }
 
+
 async function deleteCurrent(){
   if(isViewMode)return;
   const target=cards.find(c=>c.id===currentId);
@@ -438,6 +483,9 @@ async function clearAll(){
   cards=[];
   currentId=null;
   editingId=null;
+  orderMode=false;
+  document.getElementById('board').classList.remove('orderMode');
+  document.getElementById('orderBtn').textContent='순서 편집';
   await savePage();
   render();
 }
