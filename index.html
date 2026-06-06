@@ -188,6 +188,7 @@ window.addEventListener('load',async()=>{
     document.getElementById('app').classList.remove('hidden');
     await loadByShareCode(shareCode);
     applyViewMode();
+    applySettings();
     render();
   }
 });
@@ -210,6 +211,7 @@ async function enterAdmin(){
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   applyAdminMode();
+  applySettings();
   render();
 }
 
@@ -229,6 +231,7 @@ async function loadPage(){
     await savePage();
   }
   applySettings();
+  render();
 }
 
 async function loadByShareCode(code){
@@ -239,6 +242,7 @@ async function loadByShareCode(code){
   cols=data.cols||3;
   pageId=data.page_id;
   applySettings();
+  render();
 }
 
 async function savePage(){
